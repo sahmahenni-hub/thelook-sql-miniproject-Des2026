@@ -1,0 +1,104 @@
+-- CASE
+-- WHEN kondisi 1 THEN nilai_1
+-- ,,,,,
+-- END AS nama_kolom_baru
+
+SELECT
+  status,
+  CASE
+    WHEN status = 'Complete' THEN 'Selesai'
+    WHEN status = 'shipped' THEN 'Dikirim'
+    WHEN status = 'Processing' THEN 'Diproses'
+    WHEN status = 'Cancelled' THEN 'Dibatalkan'
+    WHEN status = 'Returned' THEN 'Dikembalikan'
+    ELSE 'status_lain'
+  END AS status_category
+FROM `bigquery-public-data.thelook_ecommerce.orders`
+GROUP BY 1, 2
+LIMIT 100
+
+SELECT
+  order_id,
+  num_of_item,
+  CASE
+  when num_of_item <= 2 then 'Sedikit'
+  when num_of_item <= 4 then 'Sedang'
+  ELSE 'Banyak'
+  END AS Item_Category
+FROM `bigquery-public-data.thelook_ecommerce.orders`
+LIMIT 100;
+
+-- gabungan dengan operator AND
+SELECT
+  status,
+  num_of_item,
+  CASE
+  when status = 'Complete' AND num_of_Item >= 3 then 'Complete-banyak item'
+  when status = 'Complete' THEN 'Complete-Sedikit item'
+  ELSE 'status lain'
+  END AS Order_Category
+FROM `bigquery-public-data.thelook_ecommerce.orders`
+GROUP BY 1, 2, 3;
+
+-- gabungan dengan operator OR
+--
+
+SELECT
+  status,
+  CASE
+  when status = 'Complete' OR status = 'Shipped' THEN 'Order Selesai/Dikirim' 
+  when status = 'Cancelled' OR status = 'Returned' THEN 'Order Bermasalah'
+  ELSE 'Dalam Proses'
+  END AS Order_Category
+FROM `bigquery-public-data.thelook_ecommerce.orders`
+GROUP BY 1, 2;
+
+
+
+
+-- JOIN
+-- menggabungkan 2 atau lebih table dan hanya mengambil data yang cocok dari kedua table
+-- Primary Key = adalah kunci utama berupa id khusus untuk setiap table ( nlai unik dan tidak boleh Null)
+-- Foreign Key = adalah kunci yang merujuk ke perimary key di table lain
+
+-- INNER JOIN
+-- hanya mengambil data yang cocok di kedua table
+-- nilai kunci pada klausa ON sama-sama ada di kedua table
+
+SELECT
+  o.order_id,
+  o.status,
+  u.first_name,
+  u.last_name
+FROM `bigquery-public-data.thelook_ecommerce.orders` AS o
+INNER JOIN `bigquery-public-data.thelook_ecommerce.users` AS u
+ON o.user_id = u.id
+LIMIT 100;
+
+SELECT
+  u.id,
+  u.first_name,
+  u.last_name,
+  o.order_id,
+  o.status
+FROM `bigquery-public-data.thelook_ecommerce.users` AS u          #table kiri
+LEFT JOIN `bigquery-public-data.thelook_ecommerce.orders` AS o    #table kanan
+ON u.id =  o.user_id
+LIMIT 100;
+
+-- latihan
+SELECT 
+  o.order_id,
+  u.first_name,
+  u.last_name,
+  o.status,
+    CASE
+    WHEN status = 'Complete' THEN 'Selesai'
+    WHEN status = 'shipped' THEN 'Dalam Pengiriman'
+    WHEN status = 'Processing' THEN 'Diproses'
+    WHEN status = 'Cancelled' THEN 'Dibatalkan'
+    ELSE 'Lainnya'
+    END AS Order_Category
+FROM `bigquery-public-data.thelook_ecommerce.orders` as o
+INNER JOIN `bigquery-public-data.thelook_ecommerce.users` AS u
+ON o.user_id = u.id
